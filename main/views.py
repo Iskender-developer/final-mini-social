@@ -5,7 +5,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from .forms import CreateUserForm, ProfileForm, PostForm
+from .forms import CreateUserForm, ProfileForm, PostForm, CommentForm
 from .models import UserProfile, Post
 
 
@@ -21,7 +21,6 @@ def home(request):
             .filter(Q(author__profile__in=following) | Q(author=request.user))
             .select_related('author__profile')
         )
-        # People you don't follow yet (new: powers the "Suggested people" panel)
         suggested = (
             UserProfile.objects
             .exclude(pk=me.pk)
@@ -73,7 +72,6 @@ def edit_profile(request):
 
 
 def _back(request, fallback):
-    """Redirect to a safe ?next= target if one was posted, else to the fallback."""
     target = request.POST.get('next')
     if target and url_has_allowed_host_and_scheme(
         target, allowed_hosts={request.get_host()}, require_https=request.is_secure()
@@ -141,3 +139,23 @@ def search(request):
     return render(request, 'main/search.html', {
         'q': q, 'people': people, 'following_ids': following_ids,
     })
+
+@login_required
+def add_comment(request, post_id):
+    post = get_object_or_404(Post, id=post_id)
+    form = CommentForm()
+
+    if request.method == 'POST':
+
+        form = CommentForm(request.POST)
+
+        if form.is_valid():
+            new_comment = form.save(commit=False)
+            new_comment.post = Post.objects.get(id=post_id)
+            new_comment.profile = UserProfile.objects.get(user=request.user)
+            new_comment.save()
+            return  redirect('home')
+
+    return render(request, '', {'form': form})
+
+

@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 
-from .models import User, UserProfile, Post
+from .models import User, UserProfile, Post, Comment
 
 
 class CreateUserForm(UserCreationForm):
@@ -26,3 +26,8 @@ class PostForm(forms.ModelForm):
         widgets = {
             'poster': forms.FileInput(attrs={'accept': 'image/*'}),
         }
+
+class CommentForm(forms.ModelForm):
+    class Meta:
+        model = Comment
+        fields = ["text"]

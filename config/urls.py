@@ -14,6 +14,7 @@ urlpatterns = [
     path('profile/<str:username>/', views.profile, name='profile'),
     path('post/new/', views.create_post, name='create_post'),
     path('post/<int:post_id>/delete/', views.delete_post, name='delete_post'),
+    path('post/<int:post_id>/comment/', views.add_comment, name='comment'),
     path('search/', views.search, name='search'),
 ]
 
